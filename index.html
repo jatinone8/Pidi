@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Angry Bird</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Purple & Pink Palette */
+            --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%); 
+            --lavender: #e0c3fc;
+            --deep-purple: #5e548e;
+            --soft-pink: #fbc3bc;
+            --rose-pink: #ffafcc;
+            --pop-red: #ff4d6d;
+            --text-main: #231942;
+            --white: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            /* Soft Pink/Purple Gradient Background */
+            background: linear-gradient(to bottom right, #f3e7e9, #e3eeff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            color: var(--text-main);
+        }
+
+        /* --- SCREEN 1: THE ENVELOPE --- */
+        #envelope-container {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.5s ease;
+            z-index: 20;
+        }
+
+        #envelope-container:hover {
+            transform: scale(1.05);
+        }
+
+        .envelope {
+            width: 320px;
+            height: 220px;
+            background-color: var(--deep-purple);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px; 
+            box-shadow: 0 15px 35px rgba(35, 25, 66, 0.2);
+        }
+
+        /* The Flap */
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-top: 130px solid #7264a8; /* Lighter purple */
+            transform-origin: top;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 21;
+        }
+
+        .envelope.open::before {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        .label {
+            position: absolute;
+            color: white;
+            text-align: center;
+            z-index: 22;
+            width: 100%;
+            pointer-events: none;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .top-text {
+            top: 50px;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            font-weight: 400;
+        }
+
+        .bottom-text {
+            bottom: 30px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem; /* Bigger for Jatin */
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            /* JATIN ANIMATION: GOLDEN GLOW */
+            animation: goldGlow 2s infinite alternate;
+        }
+
+        @keyframes goldGlow {
+            from { text-shadow: 0 0 5px #fff, 0 0 10px #e0c3fc; color: white; }
+            to { text-shadow: 0 0 20px #ffafcc, 0 0 30px #ffafcc; color: #fff0f3; }
+        }
+
+        /* --- HEART EXPLOSION PARTICLES --- */
+        .burst-heart {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* Start at center */
+            font-size: 20px;
+            pointer-events: none;
+            z-index: 25; /* On top of envelope */
+            opacity: 0;
+        }
+
+        @keyframes explode {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.5); opacity: 0; }
+        }
+
+        /* --- SCREEN 2: THE CARD --- */
+        #card-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 90%;
+            max-width: 600px;
+            z-index: 30;
+            animation: fadeIn 1.2s ease forwards;
+            background: rgba(255, 255, 255, 0.75);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--deep-purple);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            line-height: 1.3;
+            font-weight: 700;
+        }
+
+        .name-highlight {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.8rem;
+            font-style: italic;
+            /* ANWESHA ANIMATION: SHIMMERING DIAMOND */
+            background: linear-gradient(90deg, #5e548e, #ffafcc, #5e548e);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+            margin: 10px 0 30px 0;
+            animation: shimmer 3s linear infinite;
+        }
+
+        @keyframes shimmer {
+            to { background-position: 200% center; }
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            min-height: 100px;
+            width: 100%;
+        }
+
+        button {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        #yesBtn {
+            background: var(--deep-purple);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(94, 84, 142, 0.3);
+            z-index: 100;
+            position: absolute;
+            left: 20%;
+            white-space: nowrap;
+        }
+        
+        #yesBtn:hover {
+            background: #483d75;
+            transform: scale(1.05);
+        }
+
+        #noBtn {
+            background: white;
+            color: var(--deep-purple);
+            border: 2px solid var(--deep-purple);
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            position: absolute;
+            right: 20%;
+            transition: 0.1s ease-out; /* Faster for snappiness */
+        }
+
+        /* State when Yes takes over screen */
+        .full-screen-yes {
+            position: fixed !important;
+            top: 0;
+            left: 0;
+            width: 100vw !important;
+            height: 100vh !important;
+            border-radius: 0 !important;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem !important;
+            z-index: 9999;
+            transform: scale(1) !important;
+            background: linear-gradient(135deg, #5e548e, #ffafcc) !important;
+            color: white !important;
+        }
+
+        /* --- SCREEN 3: SUCCESS --- */
+        #success-screen {
+            display: none;
+            text-align: center;
+            z-index: 40;
+            background: rgba(255,255,255, 0.85);
+            padding: 50px;
+            border-radius: 20px;
+            border: 1px solid white;
+            backdrop-filter: blur(10px);
+        }
+        
+        #success-screen h1 {
+            font-size: 3rem; 
+            margin-bottom: 20px;
+            color: var(--deep-purple);
+        }
+        
+        #success-screen p {
+            font-size: 1.5rem;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: #444;
+        }
+
+        /* --- ROSE RAIN ANIMATION --- */
+        .rose {
+            position: fixed;
+            top: -50px;
+            font-size: 24px;
+            z-index: 5;
+            opacity: 0.8;
+            animation: fall linear forwards;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop autoplay>
+        <source src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_5b36444855.mp3?filename=piano-moment-11629.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="envelope-container">
+        <div class="envelope" id="envelope">
+            <div class="label top-text">For my Angry Bird</div>
+            <div class="label bottom-text">From Jatin</div>
+        </div>
+    </div>
+
+    <div id="card-screen">
+        <h1>Will you go out with me on Valentine's Day?</h1>
+        <div class="name-highlight">Anwesha</div>
+        
+        <div class="buttons-container">
+            <button id="yesBtn">Yes, I will</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <div id="success-screen">
+        <h1>Forever & Always 💜</h1>
+        <p>"Yes Jatin, I'll be your Valentine!"</p>
+        <div style="font-size: 4rem; margin-top: 30px;">💍</div>
+    </div>
+
+    <script>
+        // --- VARIABLES ---
+        const envelopeContainer = document.getElementById('envelope-container');
+        const envelope = document.getElementById('envelope');
+        const cardScreen = document.getElementById('card-screen');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const successScreen = document.getElementById('success-screen');
+        const bgMusic = document.getElementById('bgMusic');
+        
+        let noClickCount = 0;
+        let yesScale = 1;
+
+        // --- MUSIC LOGIC (FORCE PLAY) ---
+        window.addEventListener('load', () => {
+            // Attempt to play immediately
+            bgMusic.volume = 0.5;
+            bgMusic.play().catch(() => {
+                // If browser blocks it, play on FIRST touch anywhere
+                document.body.addEventListener('click', () => {
+                    bgMusic.play();
+                }, { once: true });
+                document.body.addEventListener('touchstart', () => {
+                    bgMusic.play();
+                }, { once: true });
+            });
+        });
+
+        // --- ENVELOPE LOGIC ---
+        envelopeContainer.addEventListener('click', () => {
+            envelope.classList.add('open');
+            
+            // Just in case, try playing music again
+            bgMusic.play();
+            
+            // 2. TRIGGER DRAMATIC HEART EXPLOSION
+            for(let i=0; i<60; i++) {
+                createBurst();
+            }
+
+            // 3. Start gentle petals later
+            setTimeout(() => {
+                setInterval(createRose, 400);
+            }, 1000);
+
+            // 4. Reveal Card
+            setTimeout(() => {
+                envelopeContainer.style.display = 'none';
+                cardScreen.style.display = 'flex';
+            }, 1000); // Wait for explosion to clear a bit
+        });
+
+        // --- HEART EXPLOSION FUNCTION ---
+        function createBurst() {
+            const heart = document.createElement('div');
+            heart.classList.add('burst-heart');
+            // Random color: Red, Purple, Pink
+            const colors = ['❤️', '💜', '💖', '💗'];
+            heart.innerText = colors[Math.floor(Math.random() * colors.length)];
+            
+            // Logic for explosion direction
+            const angle = Math.random() * Math.PI * 2; // Random angle
+            const velocity = Math.random() * 250 + 100; // How far it flies
+            
+            // Calculate end position (Trigonometry)
+            const tx = Math.cos(angle) * velocity + 'px';
+            const ty = Math.sin(angle) * velocity + 'px';
+            
+            heart.style.setProperty('--tx', tx);
+            heart.style.setProperty('--ty', ty);
+            
+            // Randomize animation speed
+            heart.style.animation = `explode ${Math.random() * 0.8 + 0.4}s ease-out forwards`;
+            
+            document.body.appendChild(heart);
+            
+            // Clean up
+            setTimeout(() => heart.remove(), 1500);
+        }
+
+        // --- NO BUTTON LOGIC (FIXED FOR PHONE) ---
+        const handleNoInteraction = () => {
+            noClickCount++;
+            yesScale += 0.15; 
+            
+            // SAFE ZONE MATH:
+            // This ensures the button NEVER goes off screen.
+            const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+            const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+            
+            // Ensure values aren't negative
+            const safeMaxX = Math.max(0, maxX);
+            const safeMaxY = Math.max(0, maxY);
+            
+            const newX = Math.random() * safeMaxX;
+            const newY = Math.random() * safeMaxY;
+            
+            noBtn.style.position = "fixed"; // Fixed ensures it stays relative to screen view
+            noBtn.style.left = newX + "px";
+            noBtn.style.top = newY + "px";
+
+            // Grow Yes Button
+            yesBtn.style.transform = `scale(${yesScale})`;
+
+            // If clicked too much, force Yes
+            if (noClickCount > 5) {
+                yesBtn.classList.add('full-screen-yes');
+                yesBtn.innerText = "Okay, YES! 💜 (Click Me)";
+                noBtn.style.display = 'none';
+            }
+        };
+
+        // Add event listeners for both Desktop (Mouse) and Mobile (Touch)
+        noBtn.addEventListener('click', handleNoInteraction);
+        noBtn.addEventListener('mouseover', handleNoInteraction);
+        noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); handleNoInteraction(); });
+
+        // --- YES BUTTON LOGIC ---
+        yesBtn.addEventListener('click', () => {
+            cardScreen.style.display = 'none';
+            successScreen.style.display = 'block';
+            
+            // Intense Rose Rain
+            setInterval(createRose, 100);
+        });
+
+        // --- ROSE RAIN ANIMATION ---
+        const emojis = ['🌸', '🌷', '💜', '🤍', '💗', '✨'];
+        
+        function createRose() {
+            const rose = document.createElement('div');
+            rose.classList.add('rose');
+            rose.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            
+            rose.style.left = Math.random() * 100 + "vw";
+            rose.style.animationDuration = Math.random() * 3 + 3 + "s"; // Slow, elegant fall
+            rose.style.fontSize = Math.random() * 15 + 15 + "px"; 
+            
+            document.body.appendChild(rose);
+            
+            setTimeout(() => {
+                rose.remove();
+            }, 6000);
+        }
+    </script>
+</body>
+</html>
